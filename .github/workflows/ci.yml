@@ -40,8 +40,11 @@ jobs:
       - name: Build backend
         run: dotnet build src/backend/GridSense.sln --no-restore -c Release
 
+      - name: Build tests
+        run: dotnet build tests/GridSense.Tests/GridSense.Tests.csproj -c Release
+
       - name: Run tests
-        run: dotnet test tests/GridSense.Tests/GridSense.Tests.csproj --no-build -c Release --logger "github" --collect "XPlat Code Coverage"
+        run: dotnet test tests/GridSense.Tests/GridSense.Tests.csproj --no-build -c Release --logger "console;verbosity=normal" --collect "XPlat Code Coverage"
 
   frontend-build:
     name: Frontend build (Angular)

@@ -57,7 +57,8 @@ builder.Services.AddCors(opts =>
             .WithOrigins(
                 "http://localhost:4200",
                 "http://localhost:80",
-                "http://gridsense-frontend")
+                "http://gridsense-frontend",
+                "https://grid-sence.vercel.app")
             .AllowAnyHeader()
             .AllowAnyMethod());
 });

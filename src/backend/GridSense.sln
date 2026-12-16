@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GridSense.Api", "GridSense.Api\GridSense.Api.csproj", "{891CA874-07A0-4ABA-A74A-5694A049F333}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GridSense.Domain", "GridSense.Domain\GridSense.Domain.csproj", "{710072A0-4C5C-4BDD-9605-DAC9E2F7F9CB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GridSense.Application", "GridSense.Application\GridSense.Application.csproj", "{444A0677-E0F4-4AB0-893B-B0177231F3F9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GridSense.Infrastructure", "GridSense.Infrastructure\GridSense.Infrastructure.csproj", "{1C476706-4B5A-4B23-97AF-C34A658C9C46}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{891CA874-07A0-4ABA-A74A-5694A049F333}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{891CA874-07A0-4ABA-A74A-5694A049F333}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{891CA874-07A0-4ABA-A74A-5694A049F333}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{891CA874-07A0-4ABA-A74A-5694A049F333}.Release|Any CPU.Build.0 = Release|Any CPU
+		{710072A0-4C5C-4BDD-9605-DAC9E2F7F9CB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{710072A0-4C5C-4BDD-9605-DAC9E2F7F9CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{710072A0-4C5C-4BDD-9605-DAC9E2F7F9CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{710072A0-4C5C-4BDD-9605-DAC9E2F7F9CB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{444A0677-E0F4-4AB0-893B-B0177231F3F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{444A0677-E0F4-4AB0-893B-B0177231F3F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{444A0677-E0F4-4AB0-893B-B0177231F3F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{444A0677-E0F4-4AB0-893B-B0177231F3F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C476706-4B5A-4B23-97AF-C34A658C9C46}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C476706-4B5A-4B23-97AF-C34A658C9C46}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C476706-4B5A-4B23-97AF-C34A658C9C46}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C476706-4B5A-4B23-97AF-C34A658C9C46}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

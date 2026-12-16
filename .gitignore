@@ -1,0 +1,40 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+*.suo
+*.swp
+
+# EF Core
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Environment — never commit secrets
+.env
+.env.local
+*.env
+
+# macOS
+.DS_Store
+
+# Docker
+.docker/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Generated HTTP test files
+*.http

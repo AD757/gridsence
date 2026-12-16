@@ -1,0 +1,117 @@
+<header class="bg-canvas border-b border-charcoal-100" role="banner">
+  <div class="gs-container">
+    <nav class="flex items-center justify-between h-14" aria-label="Main navigation">
+
+      <!-- Wordmark -->
+      <a routerLink="/overview"
+         class="text-base font-bold tracking-tight text-charcoal"
+         aria-label="GridSense — go to overview">
+        GRID / SENSE
+      </a>
+
+      <!-- Desktop nav links -->
+      <ul class="hidden md:flex items-center gap-8" role="list">
+        <li>
+          <a routerLink="/overview" routerLinkActive="text-charcoal font-medium"
+             class="gs-nav-link" [routerLinkActiveOptions]="{exact: true}">
+            {{ t().nav_overview }}
+          </a>
+        </li>
+        <li>
+          <a routerLink="/prices" routerLinkActive="text-charcoal font-medium"
+             class="gs-nav-link">
+            {{ t().nav_prices }}
+          </a>
+        </li>
+        <li>
+          <a routerLink="/price-areas" routerLinkActive="text-charcoal font-medium"
+             class="gs-nav-link">
+            {{ t().nav_price_areas }}
+          </a>
+        </li>
+        <li>
+          <a routerLink="/smart-shift" routerLinkActive="text-charcoal font-medium"
+             class="gs-nav-link">
+            {{ t().nav_smart_shift }}
+          </a>
+        </li>
+      </ul>
+
+      <!-- Right: language toggle -->
+      <div class="hidden md:flex items-center">
+        <button
+          (click)="toggleLang()"
+          [attr.aria-label]="i18n.lang() === 'en' ? 'Switch to Swedish' : 'Byt till engelska'"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-charcoal-200
+                 hover:border-charcoal transition-colors duration-150 group">
+          <lucide-icon name="Languages" [size]="14" [strokeWidth]="1.75"
+            class="text-charcoal-400 group-hover:text-charcoal transition-colors"
+            aria-hidden="true"></lucide-icon>
+          <!-- Current language -->
+          <span class="text-xs font-semibold tracking-widest uppercase text-charcoal">
+            {{ i18n.lang() === 'en' ? 'EN' : 'SV' }}
+          </span>
+          <span class="text-charcoal-200 text-xs">/</span>
+          <!-- Other language (the one you switch to) -->
+          <span class="text-xs font-medium tracking-widest uppercase text-charcoal-400
+                       group-hover:text-charcoal transition-colors">
+            {{ i18n.lang() === 'en' ? 'SV' : 'EN' }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Mobile: lang toggle + hamburger -->
+      <div class="md:hidden flex items-center gap-2">
+        <button
+          (click)="toggleLang()"
+          [attr.aria-label]="i18n.lang() === 'en' ? 'Switch to Swedish' : 'Byt till engelska'"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-charcoal-200
+                 hover:border-charcoal transition-colors group">
+          <lucide-icon name="Languages" [size]="13" [strokeWidth]="1.75"
+            class="text-charcoal-400 group-hover:text-charcoal transition-colors"
+            aria-hidden="true"></lucide-icon>
+          <span class="text-xs font-semibold tracking-widest uppercase text-charcoal">
+            {{ i18n.lang() === 'en' ? 'EN' : 'SV' }}
+          </span>
+          <span class="text-charcoal-200 text-xs">/</span>
+          <span class="text-xs font-medium tracking-widest uppercase text-charcoal-400
+                       group-hover:text-charcoal transition-colors">
+            {{ i18n.lang() === 'en' ? 'SV' : 'EN' }}
+          </span>
+        </button>
+
+        <button
+          (click)="toggleMenu()"
+          class="p-2 text-charcoal"
+          [attr.aria-label]="mobileMenuOpen() ? 'Close menu' : 'Open menu'"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="mobile-nav">
+          @if (mobileMenuOpen()) {
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          } @else {
+            <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden="true">
+              <line x1="0" y1="1" x2="20" y2="1" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="0" y1="7" x2="20" y2="7" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="0" y1="13" x2="20" y2="13" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          }
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-nav"
+         [attr.aria-hidden]="!mobileMenuOpen()"
+         [class]="mobileMenuOpen() ? 'md:hidden py-4 border-t border-charcoal-100 animate-fade-in' : 'hidden'">
+      <ul class="flex flex-col gap-1" role="list">
+        <li><a routerLink="/overview"    (click)="toggleMenu()" class="gs-nav-link block py-2.5 text-base">{{ t().nav_overview }}</a></li>
+        <li><a routerLink="/prices"      (click)="toggleMenu()" class="gs-nav-link block py-2.5 text-base">{{ t().nav_prices }}</a></li>
+        <li><a routerLink="/price-areas" (click)="toggleMenu()" class="gs-nav-link block py-2.5 text-base">{{ t().nav_price_areas }}</a></li>
+        <li><a routerLink="/smart-shift" (click)="toggleMenu()" class="gs-nav-link block py-2.5 text-base">{{ t().nav_smart_shift }}</a></li>
+      </ul>
+    </div>
+
+  </div>
+</header>

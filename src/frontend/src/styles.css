@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base ─────────────────────────────────────────────────────── */
+@layer base {
+  * { box-sizing: border-box; }
+
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  /* Respect user motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    @apply bg-canvas text-charcoal font-sans;
+    min-height: 100vh;
+    /* Prevent any child from causing horizontal scroll */
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 { @apply tracking-tight; }
+
+  /* ── Global focus ring (WCAG 2.4.7) ── */
+  /* Remove browser default, replace with our own */
+  :focus { outline: none; }
+
+  /* Visible ring for keyboard users only */
+  :focus-visible {
+    outline: 2px solid #2B4D3A;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* High-contrast mode support */
+  @media (forced-colors: active) {
+    :focus-visible { outline: 3px solid ButtonText; }
+  }
+}
+
+/* ─── Component utilities ───────────────────────────────────────── */
+@layer components {
+
+  /* Layout */
+  .gs-divider  { @apply border-t border-charcoal-100; }
+  .gs-label    { @apply text-xs font-medium tracking-widest uppercase text-charcoal-400; }
+  .gs-container { @apply max-w-7xl mx-auto px-4 sm:px-6 md:px-10; }
+  .gs-panel    { @apply bg-surface rounded-sm border border-charcoal-100 p-4 sm:p-6; }
+
+  /* Typography */
+  .gs-stat-number { @apply text-4xl sm:text-5xl font-bold text-charcoal leading-none; }
+  .gs-stat-unit   { @apply text-sm font-normal text-charcoal-400 ml-2; }
+  .gs-trend-down  { @apply text-forest text-xs font-medium; }
+  .gs-trend-up    { @apply text-amber-spot text-xs font-medium; }
+  .gs-accent      { @apply text-forest font-semibold; }
+
+  /* Nav */
+  .gs-nav-link {
+    @apply text-sm text-charcoal-500 hover:text-charcoal
+           transition-colors duration-150 relative;
+  }
+  .gs-nav-link::after {
+    content: '';
+    @apply absolute -bottom-0.5 left-0 w-0 h-px bg-charcoal
+           transition-all duration-200;
+  }
+  .gs-nav-link:hover::after { @apply w-full; }
+  .gs-nav-link.active { @apply text-charcoal font-medium; }
+
+  /* Area/date selector */
+  .gs-selector {
+    @apply text-base font-semibold text-charcoal bg-transparent border-none cursor-pointer
+           appearance-none pr-5 focus:outline-none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231C1C1A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+  }
+
+  /* Attribution */
+  .gs-attribution a {
+    @apply text-xs text-charcoal-400 hover:text-charcoal
+           underline underline-offset-2 transition-colors duration-150;
+  }
+
+  /* Price chips */
+  .gs-price-chip      { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-medium; }
+  .gs-price-chip-low  { @apply bg-forest-pale text-forest; }
+  .gs-price-chip-high { @apply bg-orange-50 text-amber-spot; }
+
+  /* ─── Interactive element animations ─── */
+
+  /* Buttons — charcoal filled */
+  .gs-btn-primary {
+    @apply bg-charcoal text-canvas text-sm font-semibold rounded-sm px-5 py-2.5
+           hover:bg-charcoal-600 active:scale-[0.98]
+           transition-all duration-150;
+  }
+
+  /* Bordered cards/tiles — lift on hover */
+  .gs-card-hover {
+    @apply transition-all duration-200
+           hover:border-charcoal-200 hover:shadow-sm hover:-translate-y-px;
+  }
+
+  /* Row hovers in tables */
+  .gs-row-hover {
+    @apply transition-colors duration-100 hover:bg-charcoal-100/40;
+  }
+
+  /* Stat tiles — subtle entrance */
+  .gs-stat-tile {
+    @apply transition-opacity duration-300;
+  }
+
+  /* Scroll-to-top button */
+  .gs-scroll-top {
+    @apply fixed bottom-6 right-6 z-40
+           w-10 h-10 rounded-full
+           bg-charcoal text-canvas
+           flex items-center justify-center
+           shadow-md
+           transition-all duration-200
+           hover:bg-charcoal-600 hover:-translate-y-0.5 hover:shadow-lg
+           active:scale-95;
+  }
+}
+
+/* ─── Keyframe animations ───────────────────────────────────────── */
+@layer utilities {
+
+  /* Fade-in-up — used on page sections */
+  .animate-fade-up {
+    animation: fadeUp 0.35s ease-out both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Fade-in — used on stat values when they load */
+  .animate-fade-in {
+    animation: fadeIn 0.25s ease-out both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* Staggered children delay helpers */
+  .delay-50  { animation-delay: 50ms; }
+  .delay-100 { animation-delay: 100ms; }
+  .delay-150 { animation-delay: 150ms; }
+  .delay-200 { animation-delay: 200ms; }
+}

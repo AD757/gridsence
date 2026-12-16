@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Backend tests (.NET 8)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: gridsense_test
+          POSTGRES_USER: gridsense
+          POSTGRES_PASSWORD: gridsense_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore backend
+        run: dotnet restore src/backend/GridSense.sln
+
+      - name: Build backend
+        run: dotnet build src/backend/GridSense.sln --no-restore -c Release
+
+      - name: Run tests
+        run: dotnet test tests/GridSense.Tests/GridSense.Tests.csproj --no-build -c Release --logger "github" --collect "XPlat Code Coverage"
+
+  frontend-build:
+    name: Frontend build (Angular)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Install frontend deps
+        run: npm ci --legacy-peer-deps
+        working-directory: src/frontend
+
+      - name: Build Angular
+        run: npm run build -- --configuration=production
+        working-directory: src/frontend
+        env:
+          NG_CLI_ANALYTICS: false
+
+  docker-build:
+    name: Docker Compose build
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-build]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build

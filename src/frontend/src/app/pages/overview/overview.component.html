@@ -1,0 +1,328 @@
+<!-- ─── Hero ─────────────────────────────────────────────────── -->
+<section class="gs-container pt-8 sm:pt-10 pb-6 animate-fade-up">
+  <p class="gs-label mb-4 sm:mb-5">{{ t().overview_breadcrumb }} / {{ dateLabelDisplay() }}</p>
+
+  <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-charcoal leading-tight max-w-xl mb-3"
+      style="white-space: pre-line">{{ t().overview_headline }}</h1>
+  <p class="text-sm text-charcoal-400 max-w-sm mb-8 sm:mb-10">{{ t().overview_subheadline }}</p>
+
+  <!-- Area + date selectors -->
+  <div class="gs-divider pt-5 pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-0">
+
+      <div class="sm:w-64 md:w-72 sm:border-r border-charcoal-100 sm:pr-8">
+        <label for="area-select" class="gs-label mb-1.5 block">{{ t().overview_label_area }}</label>
+        <select id="area-select"
+          class="gs-selector"
+          [value]="selectedArea().code"
+          (change)="changeArea($any($event.target).value)"
+          [attr.aria-label]="t().overview_label_area">
+          @for (a of areas; track a.code) {
+            <option [value]="a.code">{{ a.code }} / {{ a.name }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Date selector — custom calendar dropdown -->
+      <div class="sm:pl-8">
+        <p class="gs-label mb-1.5">{{ t().overview_label_date }}</p>
+        <app-date-picker
+          [value]="selectedDate()"
+          [min]="minDate"
+          [max]="maxDate()"
+          [label]="dateLabelDisplay()"
+          variant="inline"
+          (valueChange)="onDatePickerChange($event)">
+        </app-date-picker>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── 4 stat tiles ──────────────────────────────────────────── -->
+<section class="gs-container animate-fade-up delay-50" [attr.aria-label]="t().overview_tile_current + ' and summary'">
+  <div class="gs-divider">
+    <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-charcoal-100">
+      <div class="md:pr-8 pb-4 md:pb-0 animate-fade-in delay-50">
+        <app-stat-tile
+          [label]="currentPriceTileLabel()"
+          [value]="currentPriceDisplay()"
+          [unit]="t().unit_ore_kwh"
+          [sub]="isToday() && current() ? t().overview_trend_vs_yesterday : ''"
+          subClass="gs-trend-down">
+        </app-stat-tile>
+      </div>
+      <div class="md:px-8 pl-6 md:pl-8 animate-fade-in delay-100">
+        <app-stat-tile
+          [label]="t().overview_tile_average"
+          [value]="summary()?.averageOre?.toFixed(1) ?? '—'"
+          [unit]="t().unit_ore_kwh"
+          [sub]="isToday() && summary()?.isAvailable ? t().overview_trend_vs_7day : ''"
+          subClass="gs-trend-down">
+        </app-stat-tile>
+      </div>
+      <div class="md:px-8 animate-fade-in delay-150">
+        <app-stat-tile
+          [label]="t().overview_tile_lowest"
+          [value]="summary()?.minOre?.toFixed(1) ?? '—'"
+          [unit]="t().unit_ore_kwh"
+          [sub]="summary()?.minHourLocal ?? ''"
+          subClass="text-charcoal-400 text-xs">
+        </app-stat-tile>
+      </div>
+      <div class="md:pl-8 pl-6 md:pl-8 animate-fade-in delay-200">
+        <app-stat-tile
+          [label]="t().overview_tile_highest"
+          [value]="summary()?.maxOre?.toFixed(1) ?? '—'"
+          [unit]="t().unit_ore_kwh"
+          [sub]="summary()?.maxHourLocal ?? ''"
+          subClass="text-amber-spot text-xs font-medium">
+        </app-stat-tile>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Chart + right panel ───────────────────────────────────── -->
+<section class="gs-container mt-6 sm:mt-8 animate-fade-up delay-100"
+         [attr.aria-label]="t().overview_chart_label">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+
+    <!-- Chart -->
+    <div class="md:col-span-2">
+      <p class="gs-label mb-1">{{ t().overview_chart_label }}</p>
+      <h2 class="text-xl font-bold text-charcoal mb-0.5">{{ chartTitle() }}</h2>
+      <p class="text-xs text-charcoal-400 mb-4">
+        {{ t().overview_chart_updated }} {{ selectedArea().code }}
+        @if (isToday()) { {{ t().overview_chart_updated_at }} {{ formatUpdated(lastUpdated()) }} }
+      </p>
+
+      @if (loading()) {
+        <div class="w-full bg-charcoal-100 animate-pulse rounded" style="height:260px"></div>
+      } @else if (isTomorrow() && !summary()?.isAvailable) {
+        <div class="flex items-center justify-center bg-charcoal-100/30 rounded border border-charcoal-100" style="height:260px">
+          <div class="text-center px-6">
+            <p class="text-base font-semibold text-charcoal mb-1">{{ t().prices_not_published_title }}</p>
+            <p class="text-sm text-charcoal-400">{{ t().prices_not_published_body }}</p>
+          </div>
+        </div>
+      } @else if (hourly()?.prices?.length) {
+        <app-price-chart [prices]="hourly()!.prices" [area]="selectedArea().code" />
+        <div class="flex flex-wrap items-center justify-between mt-3 gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-0.5 bg-forest rounded"></div>
+            <span class="text-xs text-charcoal-400">{{ selectedArea().code }} {{ t().overview_chart_legend }}</span>
+          </div>
+          @if (summary()?.isAvailable) {
+            <span class="text-xs text-amber-spot">{{ peakLabel() }}</span>
+          }
+        </div>
+      } @else {
+        <div class="flex items-center justify-center bg-charcoal-100/50 rounded" style="height:260px">
+          <p class="text-sm text-charcoal-400">{{ t().overview_chart_no_data }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- Right panel: insight + cheapest window -->
+    <div class="flex flex-col gap-6">
+      @if (insight(); as ins) {
+        <div>
+          <p class="gs-label mb-3">{{ t().overview_insight_label }}</p>
+          <h3 class="text-xl sm:text-2xl font-bold text-charcoal leading-tight mb-2"
+              style="white-space: pre-line">{{ ins.title }}</h3>
+          <p class="text-sm text-charcoal-400 leading-relaxed">{{ ins.body }}</p>
+        </div>
+      }
+
+      <div class="gs-divider pt-6"></div>
+
+      @if (summary()?.cheapestWindows?.length) {
+        <app-cheapest-window [window]="summary()!.cheapestWindows[0]" />
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ─── Smart Shift promo ─────────────────────────────────────── -->
+<section class="gs-container mt-12 sm:mt-16 animate-fade-up delay-150">
+  <div class="gs-divider pt-10 sm:pt-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20">
+
+      <!-- Left: editorial copy -->
+      <div>
+        <p class="gs-label mb-4 sm:mb-5">{{ t().overview_smart_promo_label }}</p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-charcoal leading-tight mb-4 sm:mb-5"
+            style="white-space: pre-line">{{ t().overview_smart_promo_headline }}</h2>
+        <p class="text-sm text-charcoal-400 leading-relaxed mb-6 sm:mb-8 max-w-md">
+          {{ t().overview_smart_promo_body }}
+        </p>
+
+        <!-- Three feature bullets -->
+        <ul class="space-y-4 sm:space-y-5 mb-6 sm:mb-8">
+          <li class="flex gap-4 items-start">
+            <div class="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-forest-pale flex items-center justify-center">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                <path d="M1 4l3 3 5-6" stroke="#2B4D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-charcoal">{{ t().overview_smart_feature_1_title }}</p>
+              <p class="text-sm text-charcoal-400 mt-0.5">{{ t().overview_smart_feature_1_body }}</p>
+            </div>
+          </li>
+          <li class="flex gap-4 items-start">
+            <div class="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-forest-pale flex items-center justify-center">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                <path d="M1 4l3 3 5-6" stroke="#2B4D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-charcoal">{{ t().overview_smart_feature_2_title }}</p>
+              <p class="text-sm text-charcoal-400 mt-0.5">{{ t().overview_smart_feature_2_body }}</p>
+            </div>
+          </li>
+          <li class="flex gap-4 items-start">
+            <div class="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-forest-pale flex items-center justify-center">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                <path d="M1 4l3 3 5-6" stroke="#2B4D3A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-charcoal">{{ t().overview_smart_feature_3_title }}</p>
+              <p class="text-sm text-charcoal-400 mt-0.5">{{ t().overview_smart_feature_3_body }}</p>
+            </div>
+          </li>
+        </ul>
+
+        <a routerLink="/smart-shift"
+           class="inline-flex items-center gap-2 px-5 py-2.5 bg-charcoal text-canvas text-sm
+                  font-semibold rounded-sm hover:bg-charcoal-600 active:scale-[0.98]
+                  transition-all duration-150">
+          {{ t().overview_smart_promo_cta }}
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Right: live mini widget -->
+      <div class="flex flex-col">
+        <p class="gs-label mb-4">{{ t().overview_smart_live_label }}</p>
+
+        <!-- Activity picker — same card style as Smart Shift page -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6">
+          @for (p of smartPresets; track p.key) {
+            <button
+              (click)="selectPreset(p)"
+              [attr.aria-pressed]="activePreset().key === p.key"
+              class="flex items-center gap-3 p-3 rounded-sm border text-left
+                     transition-all duration-150 active:scale-[0.98]"
+              [class]="activePreset().key === p.key
+                ? 'border-charcoal bg-charcoal text-canvas'
+                : 'border-charcoal-200 text-charcoal hover:border-charcoal hover:-translate-y-px hover:shadow-sm'">
+              <lucide-icon [img]="p.icon" [size]="15" [strokeWidth]="1.75"
+                class="shrink-0 opacity-70"></lucide-icon>
+              <span class="text-sm font-semibold truncate">{{ presetLabel(p) }}</span>
+              @if (activePreset().key === p.key) {
+                <svg class="ml-auto shrink-0 w-4 h-4 opacity-80" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.75"
+                        stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              }
+            </button>
+          }
+        </div>
+
+        <!-- Result card -->
+        <div class="border border-charcoal-100 rounded-sm p-6 flex-1">
+
+          @if (smartLoading()) {
+            <!-- Skeleton -->
+            <div class="space-y-3">
+              <div class="h-3 bg-charcoal-100 rounded animate-pulse w-24"></div>
+              <div class="h-10 bg-charcoal-100 rounded animate-pulse w-40"></div>
+              <div class="h-3 bg-charcoal-100 rounded animate-pulse w-32"></div>
+            </div>
+          } @else if (smartResult()) {
+            <!-- Recommended time — big and prominent -->
+            <div class="mb-5">
+              <p class="text-xs text-charcoal-400 mb-1 uppercase tracking-widest font-medium">
+                {{ t().overview_smart_live_result_start }}
+              </p>
+              <p class="text-5xl font-bold text-forest leading-none tracking-tight">
+                {{ smartResult()!.recommendedStartLocal }}
+              </p>
+              <p class="text-sm text-charcoal-400 mt-1.5">
+                – {{ smartResult()!.recommendedEndLocal }} · {{ selectedArea().code }}
+              </p>
+            </div>
+
+            <div class="gs-divider pt-4 pb-4">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <p class="text-xs text-charcoal-400 mb-0.5">{{ t().overview_tile_lowest }}</p>
+                  <p class="text-lg font-bold text-charcoal">
+                    {{ smartResult()!.estimatedCostSek | number:'1.2-2' }} <span class="text-xs font-normal text-charcoal-400">SEK</span>
+                  </p>
+                </div>
+                @if (smartResult()!.estimatedSavingsSek > 0) {
+                  <div class="text-right">
+                    <p class="text-xs text-charcoal-400 mb-0.5">{{ t().overview_smart_live_result_save }}</p>
+                    <p class="text-lg font-bold text-forest">
+                      {{ smartResult()!.estimatedSavingsSek | number:'1.2-2' }}
+                      <span class="text-xs font-normal text-charcoal-400">SEK {{ t().overview_smart_live_result_vs }}</span>
+                    </p>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Price bar for recommended window -->
+            @if (smartResult()?.windowPrices?.length) {
+              <div class="mt-4 space-y-1.5">
+                @for (wp of smartResult()!.windowPrices; track wp.startUtc) {
+                  <div class="flex items-center gap-3">
+                    <span class="text-xs text-charcoal-400 w-10 shrink-0">{{ wp.hourLabel }}</span>
+                    <div class="flex-1 bg-charcoal-100 rounded-full h-1.5 overflow-hidden">
+                      <div class="h-full bg-forest rounded-full transition-all duration-500"
+                           [style.width.%]="barWidth(wp.priceOre)"></div>
+                    </div>
+                    <span class="text-xs font-medium text-charcoal w-14 text-right shrink-0">
+                      {{ wp.priceOre | number:'1.1-1' }} öre
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          } @else {
+            <div class="flex flex-col items-start justify-center h-full min-h-32">
+              <p class="text-sm text-charcoal-400">{{ t().overview_smart_live_no_data }}</p>
+            </div>
+          }
+        </div>
+
+        <!-- Full Smart Shift link below widget -->
+        <a routerLink="/smart-shift"
+           class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-charcoal
+                  hover:text-forest transition-colors duration-150 self-start">
+          {{ t().overview_smart_promo_cta }}
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Area comparison strip ────────────────────────────────── -->
+@if (isToday()) {
+  <section class="mt-10">
+    @if (comparison().length) {
+      <app-area-strip [areas]="comparison()" />
+    }
+  </section>
+}
